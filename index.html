@@ -638,10 +638,7 @@
     const stamp = el("div", "stamp"); stamp.setAttribute("aria-hidden", "true");
     stamp.innerHTML = `<svg viewBox="0 0 100 100"><defs><path id="circ-${sec.id}" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#circ-${sec.id}">swipe to turn • swipe to turn •</textPath></text><circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
     info.append(stamp);
-    const rib = el("button", "ribbon"); rib.append(el("span", null, "Open"), svg("i-arrow-r"));
-    rib.setAttribute("aria-label", `Open ${sec.title}`);
-    rib.onclick = () => go(1);
-    f.append(rib, fan, info);
+    f.append(fan, info);
     return p;
   }
 
