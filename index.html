@@ -4,11 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#E9E5DC">
+<meta name="theme-color" content="#E9E5DC" id="theme-color">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Story Shelf">
-<title>Story Shelf</title>
+<meta name="apple-mobile-web-app-title" content="Family Stories">
+<title>Family Stories Shelf</title>
+<script>
+  // Apply the saved (or system) theme before first paint to avoid a flash.
+  (() => {
+    let t = null;
+    try { t = localStorage.getItem("storyShelf.theme"); } catch {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <style>
   :root {
     --bg: #E9E5DC;
@@ -24,10 +33,28 @@
     --ease: cubic-bezier(.22, .8, .24, 1);
     --flip: 620ms;
     --safe-b: env(safe-area-inset-bottom, 0px);
+    --on-yellow: #141414;
+    --np-bg: #141414;
+    --np-fg: #F6F3EC;
+    --script-c: #8A6410;
+    --lift: 0 1px 0 rgba(0,0,0,.04), 0 22px 44px rgba(60,45,20,.16);
     color-scheme: light;
   }
+  :root[data-theme="dark"] {
+    --bg: #121118;
+    --paper: #1F1D27;
+    --paper-2: #2C2936;
+    --ink: #F3EFE6;
+    --ink-2: #B5AFA4;
+    --ring: #FFE04A;
+    --np-bg: #2C2936;
+    --np-fg: #F3EFE6;
+    --script-c: #E2B85A;
+    --lift: 0 0 0 1px rgba(255,255,255,.06), 0 22px 44px rgba(0,0,0,.55);
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); transition: background-color 250ms ease, color 250ms ease; }
   body {
     min-height: 100dvh; font: 16px/1.45 var(--body);
     -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -45,9 +72,24 @@
 
   /* ---------- header ---------- */
   header { padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
-  .brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .brand h1 { margin: 0; font-size: 30px; }
-  .brand p { margin: 0; font-size: 13px; color: var(--ink-2); text-align: right; }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand h1 { margin: 0; font-size: clamp(24px, 7.4vw, 34px); min-width: 0; }
+  .mode {
+    position: relative; flex: none; width: 72px; height: 40px; padding: 0 9px; border-radius: 999px;
+    border: 2px solid var(--ink); background: transparent;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .mode::before { content: ""; position: absolute; inset: -4px; } /* 48px tall hit area */
+  .mode .knob {
+    position: absolute; top: 3px; left: 3px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--yellow); transition: transform 240ms var(--ease);
+  }
+  .mode[aria-checked="true"] .knob { transform: translateX(32px); }
+  .mode .icon { position: relative; width: 18px; height: 18px; stroke-width: 2.2; }
+  .mode .sun { color: var(--on-yellow); }
+  .mode .moon { color: var(--ink-2); }
+  .mode[aria-checked="true"] .sun { color: var(--ink-2); }
+  .mode[aria-checked="true"] .moon { color: var(--on-yellow); }
 
   .filter { margin-top: 16px; }
   .filter .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin-bottom: 8px; }
@@ -131,7 +173,7 @@
     position: absolute; inset: 0; border-radius: 20px; overflow: hidden;
     background: var(--paper);
     backface-visibility: hidden; -webkit-backface-visibility: hidden;
-    box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 22px 44px rgba(60,45,20,.16);
+    box-shadow: var(--lift);
     display: flex; flex-direction: column; padding: 12px;
   }
   .face.back { transform: rotateY(180deg); background: linear-gradient(to left, var(--paper-2), var(--paper)); box-shadow: none; }
@@ -149,7 +191,7 @@
     background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
     display: inline-flex; align-items: center; gap: 4px;
   }
-  .tag.now { left: auto; right: 10px; background: var(--yellow); }
+  .tag.now { left: auto; right: 10px; background: var(--yellow); color: var(--on-yellow); }
   .tag .icon { width: 13px; height: 13px; stroke-width: 3.2; }
   .info { flex: none; display: flex; flex-direction: column; padding: 14px 8px 4px; }
   .count { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -163,7 +205,7 @@
     font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 20px; letter-spacing: .01em;
   }
   .dot {
-    width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--ink);
+    width: 44px; height: 44px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow);
     display: grid; place-items: center; flex: none; transition: transform 160ms var(--ease);
   }
   .dot .icon { width: 18px; height: 18px; }
@@ -173,7 +215,7 @@
   /* ribbon (OPEN / BACK) */
   .ribbon {
     position: absolute; top: 0; right: 26px; z-index: 5; width: 54px; padding: 18px 0 12px; border: 0;
-    background: var(--yellow); color: var(--ink); border-radius: 0 0 4px 4px;
+    background: var(--yellow); color: var(--on-yellow); border-radius: 0 0 4px 4px;
     font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 15px;
     display: flex; flex-direction: column; align-items: center; gap: 4px;
     box-shadow: 0 6px 14px rgba(0,0,0,.12);
@@ -191,10 +233,10 @@
     box-shadow: 0 10px 24px rgba(0,0,0,.22); border: 4px solid var(--paper);
   }
   .cover .info { padding: 16px 20px 18px; position: relative; }
-  .script { font-family: var(--script); font-size: 30px; line-height: 1; color: #8A6410; margin: 0 0 -2px; transform: rotate(-4deg); transform-origin: left; }
+  .script { font-family: var(--script); font-size: 30px; line-height: 1; color: var(--script-c); margin: 0 0 -2px; transform: rotate(-4deg); transform-origin: left; }
   .cover h2 { margin: 0; font-size: clamp(40px, 13vw, 64px); }
   .cover .by { margin-top: 8px; }
-  .stamp { position: absolute; right: 16px; bottom: 16px; width: 76px; height: 76px; pointer-events: none; }
+  .stamp { position: absolute; right: 16px; bottom: 16px; width: 76px; height: 76px; pointer-events: none; color: var(--ink); }
   .stamp svg { width: 100%; height: 100%; animation: spin 14s linear infinite; }
   .stamp text { font: 800 10.5px var(--display); letter-spacing: 2.6px; text-transform: uppercase; fill: var(--ink); }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -233,7 +275,7 @@
   .np {
     position: fixed; left: 12px; right: 12px; bottom: calc(12px + var(--safe-b)); z-index: 40;
     max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px;
-    background: var(--ink); color: var(--paper); border-radius: 20px; box-shadow: 0 14px 30px rgba(0,0,0,.3);
+    background: var(--np-bg); color: var(--np-fg); border-radius: 20px; box-shadow: 0 14px 30px rgba(0,0,0,.3);
     transform: translateY(calc(100% + 40px)); transition: transform 300ms var(--ease); overflow: hidden;
   }
   .np.show { transform: none; }
@@ -304,13 +346,19 @@
   <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-airplay" viewBox="0 0 24 24"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="m12 15 5 6H7Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
 </svg>
 
 <header class="wrap">
   <div class="brand">
-    <h1 class="display">Story Shelf</h1>
-    <p>Read by the people<br>who love you</p>
+    <h1 class="display">Family Stories Shelf</h1>
+    <button class="mode" id="mode" role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="knob" aria-hidden="true"></span>
+      <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
   </div>
   <div class="filter">
     <div class="lbl" id="filter-lbl">Who's reading</div>
@@ -593,7 +641,7 @@
     actions.append(all);
     info.append(actions);
     const stamp = el("div", "stamp"); stamp.setAttribute("aria-hidden", "true");
-    stamp.innerHTML = `<svg viewBox="0 0 100 100"><defs><path id="circ-${sec.id}" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#circ-${sec.id}">swipe to turn • swipe to turn •</textPath></text><circle cx="50" cy="50" r="13" fill="none" stroke="#141414" stroke-width="2.5"/></svg>`;
+    stamp.innerHTML = `<svg viewBox="0 0 100 100"><defs><path id="circ-${sec.id}" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#circ-${sec.id}">swipe to turn • swipe to turn •</textPath></text><circle cx="50" cy="50" r="13" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
     info.append(stamp);
     const rib = el("button", "ribbon"); rib.append(el("span", null, "Open"), svg("i-arrow-r"));
     rib.setAttribute("aria-label", `Open ${sec.title}`);
@@ -852,6 +900,17 @@
   let sy = null;
   $("sheet").addEventListener("touchstart", (e) => { sy = $("sheet").scrollTop <= 0 && e.target.type !== "range" ? e.touches[0].clientY : null; }, { passive: true });
   $("sheet").addEventListener("touchend", (e) => { if (sy != null && e.changedTouches[0].clientY - sy > 80) closeSheet(); sy = null; });
+
+  /* ---------- light / dark switch ---------- */
+  const mode = $("mode");
+  function applyTheme(t, persist) {
+    document.documentElement.dataset.theme = t;
+    mode.setAttribute("aria-checked", String(t === "dark"));
+    $("theme-color").setAttribute("content", t === "dark" ? "#121118" : "#E9E5DC");
+    if (persist) { try { localStorage.setItem("storyShelf.theme", t); } catch {} }
+  }
+  applyTheme(document.documentElement.dataset.theme || "light", false);
+  mode.onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
 
   /* ---------- boot ---------- */
   fetch("stories.json", { cache: "no-cache" })

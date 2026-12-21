@@ -1,4 +1,4 @@
-# Story Shelf
+# Family Stories Shelf
 
 A mobile story picker for family-read kids' stories. Tap a tile to play. Audio keeps going with the screen locked and shows up in CarPlay's Now Playing and on the lock screen.
 
