@@ -110,31 +110,54 @@
   .mode[aria-checked="true"] .sun { color: var(--ink-2); }
   .mode[aria-checked="true"] .moon { color: var(--on-yellow); }
 
-  .filter { margin-top: 16px; }
-  .filter .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin-bottom: 8px; }
-  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px 2px; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: none; min-height: 44px; padding: 0 13px; border-radius: 999px;
-    border: 2px solid var(--ink); background: transparent;
-    font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 14px; letter-spacing: .01em;
-    display: inline-flex; align-items: center; gap: 6px;
+  .who { position: relative; flex: none; }
+  .who-btn {
+    position: relative; width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center;
+    border: 2px solid var(--ink); background: transparent; color: var(--ink);
     transition: background 180ms var(--ease), color 180ms var(--ease), transform 150ms var(--ease);
   }
-  .chip:active { transform: scale(.96); }
-  .chip[aria-checked="true"] { background: var(--ink); color: var(--paper); }
-  .chip .n { font-family: var(--body); font-weight: 700; font-size: 12px; opacity: .7; text-transform: none; }
+  .who-btn .icon { width: 20px; height: 20px; }
+  .who-btn:active { transform: scale(.94); }
+  .who-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+  .who-btn .dot { position: absolute; top: -2px; right: -2px; width: 13px; height: 13px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 2.5px var(--bg); }
+  .who-btn .dot[hidden] { display: none; } /* the play button's .dot sets display, so restate hidden */
+  .who-menu {
+    position: absolute; z-index: 40; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 6px;
+    border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: var(--lift), 0 2px 8px rgba(0,0,0,.12);
+    transform-origin: top right; animation: menuIn 170ms var(--ease);
+  }
+  .who-menu .lbl { padding: 8px 12px 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+  .who-menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px;
+    border: 0; border-radius: 12px; background: none; color: inherit; text-align: left; font: 600 15px/1.2 var(--body);
+  }
+  .who-menu button:hover, .who-menu button:focus-visible { background: var(--paper-2); outline: none; }
+  .who-menu .check { width: 18px; height: 18px; visibility: hidden; }
+  .who-menu [aria-checked="true"] .check { visibility: visible; }
+  .who-menu .n { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  @keyframes menuIn { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
 
   /* ---------- section tabs ---------- */
   .tabs { display: flex; gap: 6px; margin-top: 22px; }
   .tab {
     flex: 1; min-width: 0; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 14px; background: transparent;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    color: var(--ink-2); transition: background 180ms var(--ease), color 180ms var(--ease);
+    color: var(--ink-2); transition: color 180ms var(--ease);
+    position: relative; isolation: isolate;
   }
+  .tab::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: transparent; transition: background 180ms var(--ease); }
   .tab .nm { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 15px; line-height: 1.05; text-align: center; }
   .tab .bar { width: 22px; height: 5px; border-radius: 3px; background: var(--c); opacity: .55; transition: width 220ms var(--ease), opacity 220ms; }
-  .tab[aria-selected="true"] { color: var(--ink); background: var(--paper); }
+  .tab[aria-selected="true"] { color: var(--ink); }
+  .tab[aria-selected="true"]::before { background: var(--paper); }
+  .tab-peek {
+    position: absolute; z-index: -2; left: 50%; top: 0; width: calc(60px * var(--pw, 1)); pointer-events: none; user-select: none; -webkit-user-drag: none;
+    transform: translate(-50%, calc(var(--reveal) * -1)); filter: drop-shadow(0 4px 6px rgba(0,0,0,.18));
+    animation: tabPeek 650ms cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes tabPeek { from { transform: translate(-50%, 10%); } }
+  .tabs:has(.tab-peek) { margin-top: 52px; }
+  .tab:has(.tab-peek) { clip-path: inset(-140px -60px 0 -60px round 0 0 14px 14px); } /* nothing pokes out below the tab */
   .tab[aria-selected="true"] .bar { width: 38px; opacity: 1; }
 
   /* ---------- stage: stacks + book ---------- */
@@ -166,6 +189,12 @@
     outline-offset: 6px; border-radius: 20px;
   }
   .book.enter-r { animation: enterR 360ms var(--ease); }
+
+  /* ---------- character peeking from behind the selected tab ---------- */
+  [data-who="curious-george"] { --reveal: 52%; --pw: 1; }
+  [data-who="winnie-the-pooh"] { --reveal: 37%; --pw: .95; }
+  [data-who="faith"] { --reveal: 72%; --pw: 1.15; }
+  @media (prefers-reduced-motion: reduce) { .tab-peek { animation: none !important; } }
   .book.enter-l { animation: enterL 360ms var(--ease); }
   @keyframes enterR { from { transform: translateX(40px) scale(.97); opacity: 0; } }
   @keyframes enterL { from { transform: translateX(-40px) scale(.97); opacity: 0; } }
@@ -352,6 +381,7 @@
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
   <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-airplay" viewBox="0 0 24 24"><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="m12 15 5 6H7Z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
@@ -364,10 +394,12 @@
 <header class="wrap">
   <div class="brand">
     <h1>Family Stories Shelf</h1>
-  </div>
-  <div class="filter">
-    <div class="lbl" id="filter-lbl">Who's reading</div>
-    <div class="chips" id="chips" role="radiogroup" aria-labelledby="filter-lbl"></div>
+    <div class="who">
+      <button class="who-btn" id="who-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="who-menu" aria-label="Filter by reader">
+        <svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><span class="dot" hidden></span>
+      </button>
+      <div class="who-menu" id="who-menu" role="menu" aria-label="Who's reading" hidden></div>
+    </div>
   </div>
 </header>
 
@@ -520,26 +552,43 @@
     return e;
   }
 
-  /* ---------- filter chips ---------- */
+  /* ---------- reader filter (menu under the filter icon) ---------- */
+  const whoBtn = $("who-btn"), whoMenu = $("who-menu");
   function renderChips() {
     const readers = [...new Set(stories.map((s) => s.reader).filter(Boolean))];
-    const box = $("chips"); box.replaceChildren();
     const opts = [["all", "Everyone", stories.length], ...readers.map((r) => [r, r, stories.filter((s) => s.reader === r).length])];
+    whoMenu.replaceChildren(el("div", "lbl", "Who's reading"));
     for (const [val, label, n] of opts) {
-      const b = el("button", "chip");
-      b.setAttribute("role", "radio");
+      const b = el("button");
+      b.setAttribute("role", "menuitemradio");
       b.setAttribute("aria-checked", String(state.reader === val));
-      b.tabIndex = state.reader === val ? 0 : -1;
-      b.append(document.createTextNode(label), el("span", "n", String(n)));
-      b.onclick = () => setReader(val);
-      box.append(b);
+      b.tabIndex = -1;
+      b.append(svg("i-check", "icon check"), el("span", null, label), el("span", "n", String(n)));
+      b.onclick = () => { closeWho(true); setReader(val); };
+      whoMenu.append(b);
     }
-    box.onkeydown = (e) => {
-      if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
-      const i = opts.findIndex((o) => o[0] === state.reader), j = (i + (e.key === "ArrowRight" ? 1 : -1) + opts.length) % opts.length;
-      setReader(opts[j][0]); box.children[j].focus();
-    };
+    whoBtn.querySelector(".dot").hidden = state.reader === "all";
+    whoBtn.setAttribute("aria-label", state.reader === "all" ? "Filter by reader" : `Filter by reader: ${state.reader}`);
   }
+  const whoItems = () => [...whoMenu.querySelectorAll("button")];
+  function openWho() {
+    whoMenu.hidden = false; whoBtn.setAttribute("aria-expanded", "true");
+    (whoMenu.querySelector('[aria-checked="true"]') || whoItems()[0])?.focus();
+  }
+  function closeWho(refocus) {
+    if (whoMenu.hidden) return;
+    whoMenu.hidden = true; whoBtn.setAttribute("aria-expanded", "false");
+    if (refocus) whoBtn.focus();
+  }
+  whoBtn.onclick = () => (whoMenu.hidden ? openWho() : closeWho());
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".who")) closeWho(); });
+  whoMenu.addEventListener("keydown", (e) => {
+    const items = whoItems(), i = items.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); }
+    else if (e.key === "Home" || e.key === "End") { e.preventDefault(); items[e.key === "Home" ? 0 : items.length - 1].focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); closeWho(true); }
+    else if (e.key === "Tab") closeWho();
+  });
   function setReader(val) {
     if (!stories.some((s) => s.reader === val)) val = "all";
     state.reader = val; save(true);
@@ -561,6 +610,10 @@
       b.tabIndex = sec.id === ui.section ? 0 : -1;
       b.style.setProperty("--c", sec.color);
       b.append(el("span", "nm", sec.title), el("span", "bar"));
+      if (sec.id === ui.section && PEEK[sec.id]) {
+        const pk = el("img", "tab-peek"); pk.src = PEEK[sec.id]; pk.alt = ""; pk.dataset.who = sec.id; pk.setAttribute("aria-hidden", "true");
+        b.append(pk);
+      }
       b.onclick = () => goSection(sec.id);
       box.append(b);
     });
@@ -589,6 +642,7 @@
   }
 
   /* ---------- the book ---------- */
+  const PEEK = { "curious-george": "art/peek/george.png", "winnie-the-pooh": "art/peek/pooh.png", "faith": "art/peek/hearts.png" };
   let pages = [], cur = 0, bookList = [];
   const pageRefs = new Map(); // story id -> page element refs
 
@@ -653,7 +707,7 @@
     if (s.aiVoice) artBtn.append(el("span", "tag", "AI voice"));
     artBtn.onclick = () => (current === s ? openSheet() : play(s));
     const info = el("div", "info");
-    info.append(el("div", "count", `${pad(i + 1)} — ${pad(bookList.length)}`));
+    info.append(el("div", "count", `${i + 1}/${bookList.length}`));
     info.append(el("h3", "display", s.title), el("p", "by", [readerLine(s), mins(s.duration)].filter(Boolean).join(" · ")));
     const meter = el("div", "meter"); meter.append(el("span"));
     const actions = el("div", "actions");
@@ -723,7 +777,7 @@
   function updatePager() {
     $("pg-prev").disabled = cur <= 0; $("pg-next").disabled = cur >= pages.length - 1;
     const sec = sections.find((x) => x.id === ui.section);
-    $("pg-where").textContent = !pages.length ? "" : cur === 0 ? "Cover" : `${pad(cur)} — ${pad(pages.length - 1)}`;
+    $("pg-where").textContent = !pages.length ? "" : cur === 0 ? "Cover" : `${cur}/${pages.length - 1}`;
     $("pg-where").setAttribute("aria-label", !pages.length ? "" : cur === 0 ? `${sec?.title} cover` : `Story ${cur} of ${pages.length - 1}: ${bookList[cur - 1].title}`);
   }
   function showStory(s) {
