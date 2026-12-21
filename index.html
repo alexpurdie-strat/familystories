@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Family Stories">
 <title>Family Stories Shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Playwrite+ES+Deco:wght@100..400&display=swap">
 <script>
   // Apply the saved (or system) theme before first paint to avoid a flash.
   (() => {
@@ -27,9 +30,9 @@
     --ink-2: #4D4A44;
     --yellow: #FFE04A;
     --ring: #141414;
-    --display: "Avenir Next Condensed", "AvenirNextCondensed-Heavy", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+    --display: "Lilita One", "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif;
     --body: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-    --script: "Family Test", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
+    --script: "Playwrite ES Deco", "Snell Roundhand", "Segoe Script", cursive;
     --ease: cubic-bezier(.22, .8, .24, 1);
     --flip: 620ms;
     --safe-b: env(safe-area-inset-bottom, 0px);
@@ -55,14 +58,8 @@
     --wash: linear-gradient(180deg, rgba(18,17,24,.58) 0%, rgba(18,17,24,.74) 55%, rgba(18,17,24,.88) 100%);
     color-scheme: dark;
   }
-  /* Klim "Family" italic for the flourish. Test fonts stay local only (see .gitignore);
-     where the file isn't present the stack falls back to Snell Roundhand. */
-  @font-face {
-    font-family: "Family Test"; font-style: normal; font-weight: 400; font-display: swap;
-    src: url("fonts-test/test-family-italic.woff2") format("woff2");
-  }
   * { box-sizing: border-box; }
-  html { background: var(--bg); transition: background-color 250ms ease; }
+  html { background: var(--bg); transition: background-color 250ms ease; font-synthesis: none; } /* Lilita One has one weight: no fake bold */
   html, body { margin: 0; color: var(--ink); }
   body { background: transparent; transition: color 250ms ease; }
 
@@ -93,7 +90,9 @@
   /* ---------- header ---------- */
   header.wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 44px); } /* .wrap's shorthand padding would otherwise zero this */
   .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .brand h1 { margin: 0; font-size: clamp(24px, 7.4vw, 34px); min-width: 0; }
+  .foot { display: flex; justify-content: center; padding: 28px 0 8px; } /* body's bottom padding keeps it clear of the now-playing bar */
+  .brand h1 { margin: 0; min-width: 0; font-family: var(--script); font-weight: 400; text-transform: none; letter-spacing: 0;
+    font-size: clamp(22px, 6.4vw, 32px); line-height: 1.5; color: var(--ink); }
   .mode {
     position: relative; flex: none; width: 72px; height: 40px; padding: 0 9px; border-radius: 999px;
     border: 2px solid var(--ink); background: transparent;
@@ -364,12 +363,7 @@
 
 <header class="wrap">
   <div class="brand">
-    <h1 class="display">Family Stories Shelf</h1>
-    <button class="mode" id="mode" role="switch" aria-checked="false" aria-label="Dark mode">
-      <span class="knob" aria-hidden="true"></span>
-      <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
-      <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
-    </button>
+    <h1>Family Stories Shelf</h1>
   </div>
   <div class="filter">
     <div class="lbl" id="filter-lbl">Who's reading</div>
@@ -390,6 +384,14 @@
     <button id="pg-next" aria-label="Next page"><svg class="icon"><use href="#i-right"/></svg></button>
   </div>
 </main>
+
+<footer class="foot">
+  <button class="mode" id="mode" role="switch" aria-checked="false" aria-label="Dark mode">
+    <span class="knob" aria-hidden="true"></span>
+    <svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg>
+    <svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg>
+  </button>
+</footer>
 
 <div class="np" id="np" aria-label="Now playing">
   <button class="open" id="np-open" aria-label="Open player">
@@ -501,7 +503,7 @@
     }
     // page number
     g.fillStyle = "#F6F3EC";
-    g.font = `800 230px "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif`;
+    g.font = `230px "Lilita One", "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif`;
     g.textBaseline = "alphabetic"; g.fillText(pad(idx + 1), 34, S - 40);
     return c;
   }
@@ -934,8 +936,13 @@
   mode.onclick = () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
 
   /* ---------- boot ---------- */
-  fetch("stories.json", { cache: "no-cache" })
-    .then((r) => r.json())
+  // Cover art is drawn once onto canvases, so give the web fonts a moment to arrive first.
+  const fontsReady = Promise.race([
+    Promise.all([document.fonts.load('230px "Lilita One"'), document.fonts.load('30px "Playwrite ES Deco"')]),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]).catch(() => {});
+  Promise.all([fetch("stories.json", { cache: "no-cache" }).then((r) => r.json()), fontsReady])
+    .then(([data]) => data)
     .then((data) => {
       sections = data.sections || [];
       stories = sections.flatMap((x) => x.stories);

@@ -16,7 +16,7 @@ const types = {
 };
 // Only these are served; scripts/, .claude/ etc. stay private.
 const allowed = (p) => p === "/index.html" || p === "/stories.json" || p === "/manifest.webmanifest" || p === "/robots.txt" ||
-  p.startsWith("/recordings/") || p.startsWith("/art/") || p.startsWith("/fonts-test/");
+  p.startsWith("/recordings/") || p.startsWith("/art/");
 
 createServer((req, res) => {
   let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
