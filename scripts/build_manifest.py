@@ -13,13 +13,17 @@ ROOT = Path(__file__).resolve().parent.parent
 RECORDINGS = ROOT / "recordings"
 ART = ROOT / "art"
 
-# Album-level details the MP3 tags don't carry. Albums not listed here still
-# show up, with a default color and no reader line.
-ALBUMS = {
-    "Winnie-the-Pooh": {"reader": "Colleen", "color": "#F2A93B"},
-    "Stories from Mark and Judy": {"reader": "Mark & Judy", "color": "#4FB3A9"},
-}
-DEFAULT_COLOR = "#8B7CF6"
+# The books on the shelf, in order. A story goes in the first section whose
+# rule matches: "title_has" checks the story title, "album" the album tag.
+SECTIONS = [
+    {"title": "Curious George", "color": "#E5533D", "title_has": ["curious george"]},
+    {"title": "Winnie the Pooh", "color": "#F2A93B", "album": ["Winnie-the-Pooh"]},
+    {"title": "Faith", "color": "#6AA9E9", "title_has": ["when god made you", "scripture blessings"]},
+]
+FALLBACK = {"title": "More stories", "color": "#8B7CF6"}
+
+# Reader for albums whose files don't carry an artist tag.
+ALBUM_READERS = {"Stories from Mark and Judy": "Mark & Judy"}
 
 
 def slug(text):
@@ -37,53 +41,60 @@ def probe(path):
     return float(fmt["duration"]), tags
 
 
-def find_art(*names):
-    for name in names:
-        for ext in ("jpg", "jpeg", "png", "webp"):
-            p = ART / f"{name}.{ext}"
-            if p.exists():
-                return p.relative_to(ROOT).as_posix()
+def find_art(name):
+    for ext in ("jpg", "jpeg", "png", "webp"):
+        p = ART / f"{name}.{ext}"
+        if p.exists():
+            return p.relative_to(ROOT).as_posix()
     return None
 
 
+def section_for(title, album):
+    for s in SECTIONS:
+        if any(k in title.lower() for k in s.get("title_has", [])) or album in s.get("album", []):
+            return s
+    return FALLBACK
+
+
 def main():
-    albums = {}
+    sections = {}
     for mp3 in sorted(RECORDINGS.glob("*.mp3")):
         duration, tags = probe(mp3)
-        album = tags.get("album", "Other stories")
-        info = ALBUMS.get(album, {})
-        track = int(tags.get("track", "0").split("/")[0] or 0)
+        album = tags.get("album", "")
         title = tags.get("title", mp3.stem)
         artist = tags.get("artist", "")
         comment = tags.get("comment", "")
+        sec = section_for(title, album)
         story = {
-            "id": slug(f"{album}-{track}-{title}"),
+            "id": slug(f"{album}-{title}"),
             "title": title,
-            "track": track,
-            "reader": artist.replace(" (AI voice)", "") or info.get("reader", ""),
+            "track": int(tags.get("track", "0").split("/")[0] or 0),
+            "album": album,
+            "reader": re.sub(r"\s*\(AI voice\)", "", artist) or ALBUM_READERS.get(album, ""),
             "aiVoice": "ai voice" in artist.lower() or "ai clone" in comment.lower(),
             "note": comment,
             "duration": round(duration, 2),
             "file": mp3.relative_to(ROOT).as_posix(),
             "art": find_art(slug(title)),
         }
-        a = albums.setdefault(album, {
-            "id": slug(album),
-            "title": album,
-            "reader": info.get("reader", ""),
-            "color": info.get("color", DEFAULT_COLOR),
-            "art": find_art(slug(album)),
+        sections.setdefault(sec["title"], {
+            "id": slug(sec["title"]),
+            "title": sec["title"],
+            "color": sec["color"],
+            "art": find_art(slug(sec["title"])),
             "stories": [],
-        })
-        a["stories"].append(story)
+        })["stories"].append(story)
 
-    for a in albums.values():
-        a["stories"].sort(key=lambda s: (s["track"], s["title"]))
+    order = [s["title"] for s in SECTIONS] + [FALLBACK["title"]]
+    result = [sections[t] for t in order if t in sections]
+    for s in result:
+        s["stories"].sort(key=lambda x: (x["track"], x["title"]))
+        s["readers"] = list(dict.fromkeys(x["reader"] for x in s["stories"] if x["reader"]))
 
     out = ROOT / "stories.json"
-    out.write_text(json.dumps({"albums": list(albums.values())}, indent=2) + "\n")
-    total = sum(len(a["stories"]) for a in albums.values())
-    print(f"Wrote {out.name}: {len(albums)} albums, {total} stories")
+    out.write_text(json.dumps({"sections": result}, indent=2) + "\n")
+    for s in result:
+        print(f"{s['title']}: {len(s['stories'])} stories, read by {', '.join(s['readers'])}")
 
 
 if __name__ == "__main__":

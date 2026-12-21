@@ -1,16 +1,16 @@
 {
-  "albums": [
+  "sections": [
     {
-      "id": "stories-from-mark-and-judy",
-      "title": "Stories from Mark and Judy",
-      "reader": "Mark & Judy",
-      "color": "#4FB3A9",
+      "id": "curious-george",
+      "title": "Curious George",
+      "color": "#E5533D",
       "art": null,
       "stories": [
         {
-          "id": "stories-from-mark-and-judy-1-curious-george",
+          "id": "stories-from-mark-and-judy-curious-george",
           "title": "Curious George",
           "track": 1,
+          "album": "Stories from Mark and Judy",
           "reader": "Mark & Judy",
           "aiVoice": false,
           "note": "",
@@ -19,9 +19,10 @@
           "art": null
         },
         {
-          "id": "stories-from-mark-and-judy-2-curious-george-takes-a-job",
+          "id": "stories-from-mark-and-judy-curious-george-takes-a-job",
           "title": "Curious George Takes a Job",
           "track": 2,
+          "album": "Stories from Mark and Judy",
           "reader": "Mark & Judy",
           "aiVoice": false,
           "note": "",
@@ -30,9 +31,10 @@
           "art": null
         },
         {
-          "id": "stories-from-mark-and-judy-3-curious-george-rides-a-bike",
+          "id": "stories-from-mark-and-judy-curious-george-rides-a-bike",
           "title": "Curious George Rides a Bike",
           "track": 3,
+          "album": "Stories from Mark and Judy",
           "reader": "Mark & Judy",
           "aiVoice": false,
           "note": "",
@@ -41,51 +43,33 @@
           "art": null
         },
         {
-          "id": "stories-from-mark-and-judy-4-curious-george-gets-a-medal",
+          "id": "stories-from-mark-and-judy-curious-george-gets-a-medal",
           "title": "Curious George Gets a Medal",
           "track": 4,
+          "album": "Stories from Mark and Judy",
           "reader": "Mark & Judy",
           "aiVoice": false,
           "note": "",
           "duration": 799.87,
           "file": "recordings/04 - Curious George Gets a Medal.mp3",
           "art": null
-        },
-        {
-          "id": "stories-from-mark-and-judy-5-when-god-made-you",
-          "title": "When God Made You",
-          "track": 5,
-          "reader": "Mark & Judy",
-          "aiVoice": false,
-          "note": "",
-          "duration": 293.27,
-          "file": "recordings/05 - When God Made You.mp3",
-          "art": null
-        },
-        {
-          "id": "stories-from-mark-and-judy-6-scripture-blessings",
-          "title": "Scripture Blessings",
-          "track": 6,
-          "reader": "Mark & Judy",
-          "aiVoice": false,
-          "note": "",
-          "duration": 108.04,
-          "file": "recordings/06 - Scripture Blessings.mp3",
-          "art": null
         }
+      ],
+      "readers": [
+        "Mark & Judy"
       ]
     },
     {
       "id": "winnie-the-pooh",
-      "title": "Winnie-the-Pooh",
-      "reader": "Colleen",
+      "title": "Winnie the Pooh",
       "color": "#F2A93B",
       "art": null,
       "stories": [
         {
-          "id": "winnie-the-pooh-1-pooh-and-the-bees",
+          "id": "winnie-the-pooh-pooh-and-the-bees",
           "title": "Pooh and the Bees",
           "track": 1,
+          "album": "Winnie-the-Pooh",
           "reader": "Colleen",
           "aiVoice": true,
           "note": "Read by an AI clone of Colleen's voice, made with her permission.",
@@ -94,9 +78,10 @@
           "art": null
         },
         {
-          "id": "winnie-the-pooh-2-pooh-gets-stuck",
+          "id": "winnie-the-pooh-pooh-gets-stuck",
           "title": "Pooh Gets Stuck",
           "track": 2,
+          "album": "Winnie-the-Pooh",
           "reader": "Colleen",
           "aiVoice": false,
           "note": "",
@@ -105,9 +90,10 @@
           "art": null
         },
         {
-          "id": "winnie-the-pooh-3-pooh-and-piglet-hunt-a-woozle",
+          "id": "winnie-the-pooh-pooh-and-piglet-hunt-a-woozle",
           "title": "Pooh and Piglet Hunt a Woozle",
           "track": 3,
+          "album": "Winnie-the-Pooh",
           "reader": "Colleen",
           "aiVoice": false,
           "note": "",
@@ -116,9 +102,10 @@
           "art": null
         },
         {
-          "id": "winnie-the-pooh-4-eeyore-loses-a-tail",
+          "id": "winnie-the-pooh-eeyore-loses-a-tail",
           "title": "Eeyore Loses a Tail",
           "track": 4,
+          "album": "Winnie-the-Pooh",
           "reader": "Colleen",
           "aiVoice": false,
           "note": "",
@@ -127,9 +114,10 @@
           "art": null
         },
         {
-          "id": "winnie-the-pooh-5-piglet-meets-a-heffalump",
+          "id": "winnie-the-pooh-piglet-meets-a-heffalump",
           "title": "Piglet Meets a Heffalump",
           "track": 5,
+          "album": "Winnie-the-Pooh",
           "reader": "Colleen",
           "aiVoice": false,
           "note": "",
@@ -138,9 +126,10 @@
           "art": null
         },
         {
-          "id": "winnie-the-pooh-6-eeyore-s-birthday",
+          "id": "winnie-the-pooh-eeyore-s-birthday",
           "title": "Eeyore's Birthday",
           "track": 6,
+          "album": "Winnie-the-Pooh",
           "reader": "Colleen",
           "aiVoice": false,
           "note": "",
@@ -148,6 +137,44 @@
           "file": "recordings/06 - Eeyore_s Birthday.mp3",
           "art": null
         }
+      ],
+      "readers": [
+        "Colleen"
+      ]
+    },
+    {
+      "id": "faith",
+      "title": "Faith",
+      "color": "#6AA9E9",
+      "art": null,
+      "stories": [
+        {
+          "id": "stories-from-mark-and-judy-when-god-made-you",
+          "title": "When God Made You",
+          "track": 5,
+          "album": "Stories from Mark and Judy",
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 293.27,
+          "file": "recordings/05 - When God Made You.mp3",
+          "art": null
+        },
+        {
+          "id": "stories-from-mark-and-judy-scripture-blessings",
+          "title": "Scripture Blessings",
+          "track": 6,
+          "album": "Stories from Mark and Judy",
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 108.04,
+          "file": "recordings/06 - Scripture Blessings.mp3",
+          "art": null
+        }
+      ],
+      "readers": [
+        "Mark & Judy"
       ]
     }
   ]

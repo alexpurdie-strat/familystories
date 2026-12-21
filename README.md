@@ -13,9 +13,9 @@ node scripts/serve.mjs --lan      # reachable from your phone on the same Wi-Fi
 
 1. Drop MP3s into `recordings/` (tag them with title, album and track number).
 2. `python3 scripts/build_manifest.py` to rebuild `stories.json`.
-3. Optional cover art: put `art/<story-title-slug>.jpg` or `art/<album-slug>.jpg` (e.g. `art/pooh-and-the-bees.jpg`, `art/winnie-the-pooh.jpg`). Without art, a cover is drawn automatically.
+3. Optional cover art: put `art/<story-title-slug>.jpg` (e.g. `art/pooh-and-the-bees.jpg`). Without art, a cover is drawn automatically.
 
-Album readers and colors live at the top of `scripts/build_manifest.py`.
+The books (Curious George, Winnie the Pooh, Faith), which stories go in each, their colors, and readers for untagged albums live at the top of `scripts/build_manifest.py`.
 
 ## What it remembers (per device)
 
