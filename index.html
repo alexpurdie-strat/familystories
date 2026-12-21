@@ -38,6 +38,7 @@
     --np-fg: #F6F3EC;
     --script-c: #8A6410;
     --lift: 0 1px 0 rgba(0,0,0,.04), 0 22px 44px rgba(60,45,20,.16);
+    --wash: linear-gradient(180deg, rgba(233,229,220,.62) 0%, rgba(233,229,220,.78) 55%, rgba(233,229,220,.9) 100%);
     color-scheme: light;
   }
   :root[data-theme="dark"] {
@@ -51,10 +52,23 @@
     --np-fg: #F3EFE6;
     --script-c: #E2B85A;
     --lift: 0 0 0 1px rgba(255,255,255,.06), 0 22px 44px rgba(0,0,0,.55);
+    --wash: linear-gradient(180deg, rgba(18,17,24,.58) 0%, rgba(18,17,24,.74) 55%, rgba(18,17,24,.88) 100%);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); transition: background-color 250ms ease, color 250ms ease; }
+  html { background: var(--bg); transition: background-color 250ms ease; }
+  html, body { margin: 0; color: var(--ink); }
+  body { background: transparent; transition: color 250ms ease; }
+
+  /* ambient background: a heavily blurred copy of the art on the open page */
+  .ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .ambient img {
+    position: absolute; inset: -20%; width: 140%; height: 140%; object-fit: cover;
+    filter: blur(36px) saturate(1.15); opacity: 0; transition: opacity 700ms ease;
+    transform: translateZ(0);
+  }
+  .ambient img.on { opacity: 1; }
+  .ambient::after { content: ""; position: absolute; inset: 0; background: var(--wash); transition: background 250ms ease; }
   body {
     min-height: 100dvh; font: 16px/1.45 var(--body);
     -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
@@ -135,7 +149,8 @@
   /* ---------- stage: stacks + book ---------- */
   .stage {
     position: relative; display: flex; align-items: center; gap: 8px;
-    margin: 14px -20px 0; padding: 0 8px; overflow: hidden; overflow: clip;
+    /* vertical padding gives the page shadow room to fade out instead of being cut off */
+    margin: -14px -20px 0; padding: 30px 8px 60px; overflow: hidden; overflow: clip;
   }
   .stack {
     flex: none; align-self: stretch; display: flex; align-items: center; gap: 3px;
@@ -235,14 +250,14 @@
   .cover .info { padding: 16px 20px 18px; position: relative; }
   .script { font-family: var(--script); font-size: 30px; line-height: 1; color: var(--script-c); margin: 0 0 -2px; transform: rotate(-4deg); transform-origin: left; }
   .cover h2 { margin: 0; font-size: clamp(40px, 13vw, 64px); }
-  .cover .by { margin-top: 8px; }
+  .cover .by { margin-top: 8px; padding-right: 76px; } /* keep clear of the spinning stamp */
   .stamp { position: absolute; right: 16px; bottom: 16px; width: 76px; height: 76px; pointer-events: none; color: var(--ink); }
   .stamp svg { width: 100%; height: 100%; animation: spin 14s linear infinite; }
   .stamp text { font: 800 10.5px var(--display); letter-spacing: 2.6px; text-transform: uppercase; fill: var(--ink); }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* pager */
-  .pager { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; }
+  .pager { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: -44px; position: relative; }
   .pager button {
     width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--ink); background: transparent;
     display: grid; place-items: center; transition: transform 150ms var(--ease), opacity 150ms;
@@ -267,8 +282,9 @@
     .fan { flex: 0 0 50%; }
     .cover .info { align-items: flex-start; text-align: left; justify-content: center; padding: 40px; }
     .cover .actions { align-items: flex-start; }
+    .cover .by { padding-right: 0; }
     .stack span { width: 10px; }
-    .stage { gap: 14px; padding: 0 20px; margin: 18px 0 0; }
+    .stage { gap: 14px; padding: 34px 20px 64px; margin: -14px 0 0; }
   }
 
   /* ---------- now playing bar ---------- */
@@ -350,6 +366,8 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
 </svg>
+
+<div class="ambient" aria-hidden="true"><img alt=""><img alt=""></div>
 
 <header class="wrap">
   <div class="brand">
@@ -712,6 +730,7 @@
     if (instant) { void $("book").offsetWidth; pages.forEach((p) => p.classList.remove("dragging")); }
     ui.page[ui.section] = cur;
     updatePager();
+    setAmbient();
   }
   function onFlipEnd(e) {
     if (e.propertyName !== "transform" || e.target !== e.currentTarget) return;
@@ -900,6 +919,34 @@
   let sy = null;
   $("sheet").addEventListener("touchstart", (e) => { sy = $("sheet").scrollTop <= 0 && e.target.type !== "range" ? e.touches[0].clientY : null; }, { passive: true });
   $("sheet").addEventListener("touchend", (e) => { if (sy != null && e.changedTouches[0].clientY - sy > 80) closeSheet(); sy = null; });
+
+  /* ---------- ambient blurred background ---------- */
+  const ambImgs = [...document.querySelectorAll(".ambient img")];
+  const ambCache = new Map();
+  let ambKey = null, ambFront = 0;
+  // Shrink the art to a tiny image; stretched and blurred it becomes a soft gradient, cheaply.
+  function tiny(key, draw) {
+    if (ambCache.has(key)) return Promise.resolve(ambCache.get(key));
+    const c = document.createElement("canvas"); c.width = c.height = 36;
+    return Promise.resolve(draw(c.getContext("2d"))).then(() => { const u = c.toDataURL("image/png"); ambCache.set(key, u); return u; });
+  }
+  function setAmbient() {
+    const sec = sections.find((x) => x.id === ui.section);
+    if (!sec || !pages.length) return;
+    const story = cur > 0 ? bookList[cur - 1] : null;
+    const key = story ? story.id : "cover:" + sec.id;
+    if (key === ambKey) return;
+    ambKey = key;
+    tiny(key, (g) => story
+      ? new Promise((res) => { const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 36, 36); res(); }; im.onerror = res; im.src = artFor(story).url; })
+      : (() => { const gr = g.createLinearGradient(0, 0, 36, 36); gr.addColorStop(0, sec.color); gr.addColorStop(1, "#F6F3EC"); g.fillStyle = gr; g.fillRect(0, 0, 36, 36); })()
+    ).then((url) => {
+      if (key !== ambKey) return; // a newer page took over while this one was drawing
+      const next = ambImgs[1 - ambFront], prev = ambImgs[ambFront];
+      next.onload = () => { next.classList.add("on"); prev.classList.remove("on"); ambFront = 1 - ambFront; };
+      if (next.getAttribute("src") === url) next.onload(); else next.src = url; // same image: no load event
+    });
+  }
 
   /* ---------- light / dark switch ---------- */
   const mode = $("mode");
