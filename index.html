@@ -29,7 +29,7 @@
     --ring: #141414;
     --display: "Avenir Next Condensed", "AvenirNextCondensed-Heavy", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
     --body: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-    --script: "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
+    --script: "Family Test", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
     --ease: cubic-bezier(.22, .8, .24, 1);
     --flip: 620ms;
     --safe-b: env(safe-area-inset-bottom, 0px);
@@ -54,6 +54,12 @@
     --lift: 0 0 0 1px rgba(255,255,255,.06), 0 22px 44px rgba(0,0,0,.55);
     --wash: linear-gradient(180deg, rgba(18,17,24,.58) 0%, rgba(18,17,24,.74) 55%, rgba(18,17,24,.88) 100%);
     color-scheme: dark;
+  }
+  /* Klim "Family" italic for the flourish. Test fonts stay local only (see .gitignore);
+     where the file isn't present the stack falls back to Snell Roundhand. */
+  @font-face {
+    font-family: "Family Test"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("fonts-test/test-family-italic.woff2") format("woff2");
   }
   * { box-sizing: border-box; }
   html { background: var(--bg); transition: background-color 250ms ease; }
@@ -85,7 +91,7 @@
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
   /* ---------- header ---------- */
-  header { padding-top: calc(env(safe-area-inset-top, 0px) + 18px); }
+  header.wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 44px); } /* .wrap's shorthand padding would otherwise zero this */
   .brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .brand h1 { margin: 0; font-size: clamp(24px, 7.4vw, 34px); min-width: 0; }
   .mode {
@@ -119,20 +125,6 @@
   .chip:active { transform: scale(.96); }
   .chip[aria-checked="true"] { background: var(--ink); color: var(--paper); }
   .chip .n { font-family: var(--body); font-weight: 700; font-size: 12px; opacity: .7; text-transform: none; }
-
-  /* ---------- continue ---------- */
-  .continue {
-    display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 10px;
-    border: 0; border-radius: 18px; background: var(--paper); text-align: left;
-    box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 20px rgba(60,45,20,.10);
-    transition: transform 160ms var(--ease);
-  }
-  .continue:active { transform: scale(.98); }
-  .continue img { width: 60px; height: 60px; border-radius: 12px; flex: none; }
-  .continue .k { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
-  .continue .t { font-size: 20px; margin-top: 2px; }
-  .continue .m { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
-  .continue .dot { margin-left: auto; }
 
   /* ---------- section tabs ---------- */
   .tabs { display: flex; gap: 6px; margin-top: 22px; }
@@ -385,7 +377,6 @@
 </header>
 
 <main id="main" class="wrap">
-  <div id="continue-slot"></div>
   <div class="tabs" id="tabs" role="tablist" aria-label="Books"></div>
   <div class="stage" id="stage">
     <button class="stack left" id="stack-l"><span></span><span></span><span></span></button>
@@ -554,20 +545,6 @@
     if (!vis.some((x) => x.id === ui.section)) ui.section = vis[0]?.id;
     ui.page = {};
     renderTabs(); renderBook();
-  }
-
-  /* ---------- continue card ---------- */
-  function renderContinue() {
-    const slot = $("continue-slot"); slot.replaceChildren();
-    const s = stories.find((x) => x.id === state.last);
-    if (!s || current || state.done[s.id] || !(state.pos[s.id] > 5)) return;
-    const b = el("button", "continue"), img = el("img"); img.alt = ""; img.src = artFor(s).url;
-    const t = el("div"); t.append(el("div", "k", "Keep listening"), el("div", "t display", s.title), el("div", "m", `${fmt(s.duration - state.pos[s.id])} left · ${sectionOf(s).title}`));
-    const d = el("span", "dot"); d.append(svg("i-play", "icon fill"));
-    b.append(img, t, d);
-    b.setAttribute("aria-label", `Keep listening to ${s.title}, ${fmt(s.duration - state.pos[s.id])} left`);
-    b.onclick = () => { showStory(s); play(s); };
-    slot.append(b);
   }
 
   /* ---------- section tabs + side stacks ---------- */
@@ -820,7 +797,6 @@
       nowPlaying(); save(true);
     }
     audio.play().catch(() => {});
-    $("continue-slot").replaceChildren();
   }
   const toggle = () => { if (current) audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
   const seekBy = (d) => { if (current) audio.currentTime = Math.min(Math.max(0, audio.currentTime + d), (audio.duration || current.duration) - 1); };
@@ -967,7 +943,7 @@
       stories = sections.flatMap((x) => x.stories);
       if (state.reader !== "all" && !stories.some((s) => s.reader === state.reader)) state.reader = "all";
       ui.section = visibleSections()[0]?.id;
-      renderChips(); renderContinue(); renderTabs(); renderBook();
+      renderChips(); renderTabs(); renderBook();
     })
     .catch(() => { $("book").append(el("p", "empty", "Couldn't load stories.json.")); });
 })();
