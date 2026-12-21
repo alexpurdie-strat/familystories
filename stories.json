@@ -1,0 +1,154 @@
+{
+  "albums": [
+    {
+      "id": "stories-from-mark-and-judy",
+      "title": "Stories from Mark and Judy",
+      "reader": "Mark & Judy",
+      "color": "#4FB3A9",
+      "art": null,
+      "stories": [
+        {
+          "id": "stories-from-mark-and-judy-1-curious-george",
+          "title": "Curious George",
+          "track": 1,
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 447.51,
+          "file": "recordings/01 - Curious George.mp3",
+          "art": null
+        },
+        {
+          "id": "stories-from-mark-and-judy-2-curious-george-takes-a-job",
+          "title": "Curious George Takes a Job",
+          "track": 2,
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 634.39,
+          "file": "recordings/02 - Curious George Takes a Job.mp3",
+          "art": null
+        },
+        {
+          "id": "stories-from-mark-and-judy-3-curious-george-rides-a-bike",
+          "title": "Curious George Rides a Bike",
+          "track": 3,
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 651.48,
+          "file": "recordings/03 - Curious George Rides a Bike.mp3",
+          "art": null
+        },
+        {
+          "id": "stories-from-mark-and-judy-4-curious-george-gets-a-medal",
+          "title": "Curious George Gets a Medal",
+          "track": 4,
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 799.87,
+          "file": "recordings/04 - Curious George Gets a Medal.mp3",
+          "art": null
+        },
+        {
+          "id": "stories-from-mark-and-judy-5-when-god-made-you",
+          "title": "When God Made You",
+          "track": 5,
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 293.27,
+          "file": "recordings/05 - When God Made You.mp3",
+          "art": null
+        },
+        {
+          "id": "stories-from-mark-and-judy-6-scripture-blessings",
+          "title": "Scripture Blessings",
+          "track": 6,
+          "reader": "Mark & Judy",
+          "aiVoice": false,
+          "note": "",
+          "duration": 108.04,
+          "file": "recordings/06 - Scripture Blessings.mp3",
+          "art": null
+        }
+      ]
+    },
+    {
+      "id": "winnie-the-pooh",
+      "title": "Winnie-the-Pooh",
+      "reader": "Colleen",
+      "color": "#F2A93B",
+      "art": null,
+      "stories": [
+        {
+          "id": "winnie-the-pooh-1-pooh-and-the-bees",
+          "title": "Pooh and the Bees",
+          "track": 1,
+          "reader": "Colleen",
+          "aiVoice": true,
+          "note": "Read by an AI clone of Colleen's voice, made with her permission.",
+          "duration": 1048.02,
+          "file": "recordings/01 - Pooh and the Bees.mp3",
+          "art": null
+        },
+        {
+          "id": "winnie-the-pooh-2-pooh-gets-stuck",
+          "title": "Pooh Gets Stuck",
+          "track": 2,
+          "reader": "Colleen",
+          "aiVoice": false,
+          "note": "",
+          "duration": 778.78,
+          "file": "recordings/02 - Pooh Gets Stuck.mp3",
+          "art": null
+        },
+        {
+          "id": "winnie-the-pooh-3-pooh-and-piglet-hunt-a-woozle",
+          "title": "Pooh and Piglet Hunt a Woozle",
+          "track": 3,
+          "reader": "Colleen",
+          "aiVoice": false,
+          "note": "",
+          "duration": 618.27,
+          "file": "recordings/03 - Pooh and Piglet Hunt a Woozle.mp3",
+          "art": null
+        },
+        {
+          "id": "winnie-the-pooh-4-eeyore-loses-a-tail",
+          "title": "Eeyore Loses a Tail",
+          "track": 4,
+          "reader": "Colleen",
+          "aiVoice": false,
+          "note": "",
+          "duration": 774.52,
+          "file": "recordings/04 - Eeyore Loses a Tail.mp3",
+          "art": null
+        },
+        {
+          "id": "winnie-the-pooh-5-piglet-meets-a-heffalump",
+          "title": "Piglet Meets a Heffalump",
+          "track": 5,
+          "reader": "Colleen",
+          "aiVoice": false,
+          "note": "",
+          "duration": 1274.36,
+          "file": "recordings/05 - Piglet Meets a Heffalump.mp3",
+          "art": null
+        },
+        {
+          "id": "winnie-the-pooh-6-eeyore-s-birthday",
+          "title": "Eeyore's Birthday",
+          "track": 6,
+          "reader": "Colleen",
+          "aiVoice": false,
+          "note": "",
+          "duration": 1374.5,
+          "file": "recordings/06 - Eeyore_s Birthday.mp3",
+          "art": null
+        }
+      ]
+    }
+  ]
+}
